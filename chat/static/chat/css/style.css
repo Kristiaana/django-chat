@@ -1,0 +1,236 @@
+:root {
+  --navy: #13284b;
+  --navy-light: #1d3a66;
+  --blue: #1f4e8c;
+  --blue-hover: #183f73;
+  --text: #1c2433;
+  --muted: #6b7486;
+  --border: #e3e7ee;
+  --bg-soft: #f5f7fa;
+  --green: #2e9d5b;
+  --amber: #c98a12;
+  --red: #c0392b;
+  --sidebar-w: 250px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+
+button, input, textarea { font: inherit; }
+a { color: inherit; text-decoration: none; }
+.muted { color: var(--muted); }
+
+/* izkārtojums */
+.app { display: flex; height: 100vh; }
+
+/* sānjosla */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy);
+  color: #c9d3e6;
+}
+
+.brand { padding: 18px 18px 14px; font-weight: 700; font-size: 17px; color: #fff; }
+
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px 6px 18px;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8fa0bf;
+}
+
+.icon-btn {
+  width: 26px; height: 26px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; cursor: pointer; font-size: 18px; line-height: 1;
+  transition: background .15s, transform .2s;
+}
+.icon-btn:hover { background: rgba(255,255,255,.12); }
+#new-room-toggle.open { transform: rotate(45deg); }
+
+/* + istabas forma, atveras ar animāciju */
+.collapsible { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
+.collapsible > * { overflow: hidden; min-height: 0; }
+.collapsible.open { grid-template-rows: 1fr; }
+
+.new-room-form { display: flex; gap: 6px; padding: 4px 12px 10px; }
+.new-room-form input {
+  flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; outline: none;
+}
+.new-room-form input::placeholder { color: #8fa0bf; }
+.new-room-form input:focus { border-color: #8fb3ff; }
+
+.room-list { list-style: none; margin: 0; padding: 0 8px; flex: 1; overflow-y: auto; }
+.room-list a {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; margin: 1px 0; border-radius: 6px;
+  transition: background .15s, color .15s;
+}
+.room-list a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.room-list .active a { background: var(--blue); color: #fff; }
+.room-list .hash { opacity: .6; }
+.room-list .room-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-list .unread .room-name { color: #fff; font-weight: 700; }
+.room-list li.added { animation: fadeIn .3s ease both; }
+
+/* neizlasīto skaits */
+.badge {
+  font-size: 11px; font-weight: 700; line-height: 18px;
+  min-width: 18px; padding: 0 6px; border-radius: 9px; text-align: center;
+  background: #fff; color: var(--navy);
+  animation: popIn .25s ease both;
+}
+.active .badge { display: none; }
+@keyframes popIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.me {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; border-top: 1px solid rgba(255,255,255,.08); color: #fff;
+}
+.me-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-btn { border: 0; background: none; color: #8fb3ff; cursor: pointer; padding: 0; font-size: 13px; }
+.link-btn:hover { text-decoration: underline; }
+
+/* saruna */
+.chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.chat-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+}
+.chat-header h1 { margin: 0; font-size: 17px; }
+.menu-btn { display: none; color: var(--navy); }
+.menu-btn:hover { background: var(--bg-soft); }
+
+/* savienojuma statuss */
+.conn { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.conn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); transition: background .3s; }
+.conn[data-state="connecting"] .dot { animation: pulse 1.2s ease-in-out infinite; }
+.conn[data-state="online"] .dot { background: var(--green); }
+.conn[data-state="offline"] .dot { background: var(--red); }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.toast {
+  margin: 10px 20px 0; padding: 8px 12px; border-radius: 6px;
+  background: #fdecea; color: var(--red); font-size: 14px;
+  animation: fadeIn .3s ease both;
+}
+
+.feed { flex: 1; overflow-y: auto; padding: 12px 0; }
+
+.empty { text-align: center; color: var(--muted); padding: 40px 20px; }
+.empty p { margin: 4px 0; }
+
+.messages { list-style: none; margin: 0; padding: 0; }
+
+.msg { display: flex; gap: 10px; padding: 4px 20px; }
+.msg:hover { background: var(--bg-soft); }
+.msg.cont { padding-top: 0; }
+.msg.cont .avatar { visibility: hidden; height: 0; }
+.msg.cont .msg-head { display: none; }
+.msg.enter { animation: slideUp .25s ease-out both; }
+.msg.pending .msg-text { opacity: .5; }
+
+.msg-body { min-width: 0; }
+.msg-head { display: flex; align-items: baseline; gap: 8px; }
+.author { font-weight: 700; }
+.msg-head time { font-size: 12px; color: var(--muted); }
+.msg-text { white-space: pre-wrap; word-break: break-word; transition: opacity .2s; }
+.state { font-size: 12px; color: var(--muted); transition: opacity .4s; }
+
+.avatar {
+  width: 34px; height: 34px; flex-shrink: 0; margin-top: 2px;
+  border-radius: 6px; display: grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: 14px; background: var(--navy-light);
+}
+.me .avatar { width: 28px; height: 28px; margin: 0; font-size: 13px; }
+
+/* raksta... */
+.typing {
+  height: 22px; padding: 0 20px; font-size: 13px; color: var(--muted);
+  opacity: 0; transition: opacity .2s;
+}
+.typing.show { opacity: 1; }
+.dots i {
+  display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%;
+  background: var(--muted); animation: bounce 1s infinite;
+}
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+
+/* ievade */
+.composer { display: flex; gap: 8px; align-items: flex-end; padding: 0 20px 18px; }
+.composer textarea {
+  flex: 1; resize: none; max-height: 140px; overflow-y: hidden; line-height: 1.4;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.composer textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,78,140,.12); }
+
+/* pogas */
+.btn {
+  padding: 9px 16px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--blue); color: #fff; font-weight: 600;
+  transition: background .15s, transform .1s, opacity .15s;
+}
+.btn:hover { background: var(--blue-hover); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.btn-small { padding: 6px 10px; font-size: 13px; }
+.btn-ghost { background: transparent; color: var(--text); }
+.btn-ghost:hover { background: var(--bg-soft); }
+
+/* vārda logs */
+.modal {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: rgba(19, 40, 75, .45);
+  opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s;
+}
+.modal.open { opacity: 1; visibility: visible; }
+.modal-card {
+  width: min(360px, 90vw); padding: 24px; border-radius: 12px; background: #fff;
+  box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  transform: translateY(10px) scale(.98); transition: transform .2s ease;
+}
+.modal.open .modal-card { transform: none; }
+.modal-card h2 { margin: 0 0 4px; font-size: 19px; }
+.modal-card p { margin: 0 0 14px; font-size: 14px; }
+.modal-card input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; outline: none;
+}
+.modal-card input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,78,140,.12); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* animācijas */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+
+/* mobilais skats: sānjosla izbīd no kreisās */
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 720px) {
+  .menu-btn { display: block; }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 10;
+    transform: translateX(-100%); transition: transform .25s ease;
+  }
+  .sidebar.open { transform: none; }
+  .sidebar-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 9; background: rgba(0,0,0,.3);
+    opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+  }
+  .sidebar.open + .sidebar-backdrop { opacity: 1; visibility: visible; }
+  .msg, .composer, .chat-header, .typing { padding-left: 14px; padding-right: 14px; }
+}
+

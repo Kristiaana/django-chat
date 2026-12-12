@@ -1,0 +1,101 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}#{{ room.name }} · Tērzētava{% endblock %}
+
+{% block content %}
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Tērzētava</div>
+
+    <div class="section-head">
+      <span>Istabas</span>
+      <button type="button" class="icon-btn" id="new-room-toggle" title="Jauna istaba">+</button>
+    </div>
+
+    <div class="collapsible" id="new-room">
+      <div>
+        <form method="post" action="{% url 'chat:create_room' %}" class="new-room-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <input type="text" name="name" maxlength="40" placeholder="istabas-nosaukums" required>
+          <button type="submit" class="btn btn-small">Izveidot</button>
+        </form>
+      </div>
+    </div>
+
+    <ul class="room-list" id="room-list">
+      {% for r in rooms %}
+        <li data-slug="{{ r.slug }}"{% if r.pk == room.pk %} class="active"{% endif %}>
+          <a href="{{ r.get_absolute_url }}">
+            <span class="hash">#</span>
+            <span class="room-name">{{ r.name }}</span>
+            <span class="badge" hidden></span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="me">
+      {% if username %}
+        <span class="avatar" data-name="{{ username }}"></span>
+        <span class="me-name">{{ username }}</span>
+        <button type="button" class="link-btn" id="change-name">Mainīt</button>
+      {% endif %}
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <main class="chat">
+    <header class="chat-header">
+      <button type="button" class="icon-btn menu-btn" id="menu-toggle">☰</button>
+      <div>
+        <h1>#{{ room.name }}</h1>
+        <div class="conn" id="conn" data-state="connecting">
+          <span class="dot"></span><span id="conn-text">Savienojas...</span>
+        </div>
+      </div>
+    </header>
+
+    {% for message in messages %}
+      <div class="toast">{{ message }}</div>
+    {% endfor %}
+
+    <div class="feed" id="feed">
+      <div class="empty" id="empty" hidden>
+        <p><strong>Šeit vēl nav ziņu.</strong></p>
+        <p>Uzraksti pirmo ziņu. Lai sarunātos ar kādu, nosūti šīs lapas saiti.</p>
+      </div>
+      <ol class="messages" id="messages"></ol>
+    </div>
+
+    <div class="typing" id="typing"><span id="typing-text"></span><span class="dots"><i></i><i></i><i></i></span></div>
+
+    <form class="composer" id="composer">
+      <textarea id="input" rows="1" maxlength="1000" placeholder="Ziņa istabai #{{ room.name }}" disabled></textarea>
+      <button type="submit" class="btn" id="send" disabled>Sūtīt</button>
+    </form>
+  </main>
+</div>
+
+<!-- vārda logs -->
+<div class="modal{% if not username %} open{% endif %}" id="name-modal">
+  <form method="post" action="{% url 'chat:set_name' %}" class="modal-card">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <h2>{% if username %}Mainīt vārdu{% else %}Kā tevi sauc?{% endif %}</h2>
+    <p class="muted">Šo vārdu redzēs citi sarunas dalībnieki.</p>
+    <input type="text" name="username" maxlength="30" value="{{ username|default:'' }}" placeholder="Tavs vārds" required>
+    <div class="modal-actions">
+      {% if username %}<button type="button" class="btn btn-ghost" id="name-cancel">Atcelt</button>{% endif %}
+      <button type="submit" class="btn">Saglabāt</button>
+    </div>
+  </form>
+</div>
+
+{{ chat_data|json_script:"chat-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'chat/js/room.js' %}"></script>
+{% endblock %}
